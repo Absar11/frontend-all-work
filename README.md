@@ -1,58 +1,74 @@
-# Frontend assignment: "What do I do first?"
+# Frontend assignment: "What do I do first?" — All work Redesign
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A redesign of the studio production **All work** screen built directly from the starter repo using vanilla HTML, CSS, and JavaScript (no build step required), reading live from `data/work-items.json` and `data/people-and-clients.json`.
 
 ![The starting screen](docs/starting-screen.png)
 
-All names, clients and brands in this repo are made up.
+## The 3 questions at 10:00 AM
 
-## Your task
+When a producer or account lead opens **All work** at 10 AM with 50 jobs across 5 clients, the three questions they most want answered in under 5 seconds are:
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+1. **What is burning right now (overdue, blocked, or due today) — and whose court is it in?**
+2. **What is waiting on a client versus waiting on our own team?**
+3. **Who is overloaded or holding up the most risk — and which client needs attention next?**
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+In the starting screen, all three questions were buried: rows were ordered by `WRD-101..WRD-150`, `blocked` / `in_progress` / `client_review` shared the exact same amber diamond icon, the current date (`2026-11-20`) wasn't shown anywhere, `done` items occupied 18% of vertical height inline, and initials (`SD`, `MK`, `AK`) had no names or workload summary.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+---
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+## What I changed — removed, grouped, and moved (and why)
 
-**Time:** about 5 hours in total. Take up to 5 days.
+### Removed (visual noise, zero data lost)
+- **Redundant repeated amber diamonds** for `blocked`, `in_progress`, and `client_review` — replaced with **distinct shapes and semantic colors**: red diamond-square for `Blocked`, slate-blue hollow ring for `Client review`, amber dot for `In progress`, muted triangle for `To do`, olive checkmark for `Done`.
+- **Separate full-width `Brand` column** on rows where brand is redundant or secondary — merged cleanly beneath the client name as a subtle secondary line (and always shown in full inside the detail drawer).
+- **Equal visual weight for completed rows** — `done` items no longer sit inline fighting for attention; they move to a collapsed **Completed (9)** section at the bottom (auto-expanded when filtering to Completed).
 
-**AI tools are allowed.** Add a short note on how you used them.
+### Grouped (to answer all 3 questions in < 5 seconds)
+- **Urgency-first triage sections (default view):**
+  1. **Needs attention now** — Overdue + Blocked sorted worst-first (blocked+late → late on us → late waiting on client → blocked upcoming), showing exact relative deltas like `4d late` and ownership tags (`On us`, `On client`, `Blocked`).
+  2. **Due today** — Everything due `Nov 20` highlighted in warm ochre.
+  3. **Waiting on client** — Non-overdue `client_review` items grouped together so follow-ups happen in one sweep.
+  4. **Coming up** — Remaining active `in_progress` and `todo` jobs ordered by due date.
+  5. **Completed** — Collapsed by default to reclaim vertical focus.
+- **Alternative live groupings:** one-click switch between **Urgency**, **Client**, **Owner**, and a flat sortable **Table** view.
+- **Interactive Team & Client Load panel:** stacked horizontal bars built from real data showing who carries the most active and late/blocked risk (immediately surfacing **Mihir Kapoor**, **Pranav Shah**, and **Arjun Kale's 3 blocked jobs**). Clicking any person or client filters the board.
 
-## Run it
+### Moved (nothing dropped — hidden behind a click or surfaced to the top)
+- **Moved to the top:** dataset date anchor (`Fri, Nov 20, 2026`), dynamic headline summary (`10 overdue · 4 blocked · 5 due today`), and 5 clickable KPI triage cards breaking down overdue into `6 on us · 3 client · 1 blocked`.
+- **Moved behind a click (slide-over Detail Drawer):** full owner cards (name + role + initials from `people-and-clients.json`), full ISO date + relative delta, work type, brand, quick jump links to filter by client or type, and a **session-only status switcher** to test live re-bucketing (unblock or complete a job and watch counts update immediately).
+- **Moved to sidebar focus queues:** live-working links for `Shoots`, `Post`, `Deliveries`, focus queues (`Needs attention`, `Waiting on client`, `Due today`, `Completed`), and every `Client` with red overdue badges.
 
-No install needed. From this folder:
+---
+
+## Key features required by the brief
+
+- **Laptop & phone responsive:** sidebar becomes a slide-out drawer on narrow viewports; table rows transform cleanly into scannable stacked triage cards on phones with zero horizontal overflow.
+- **Light & dark themes:** warm editorial paper light theme and warm charcoal dark theme, respecting `prefers-color-scheme` and persisted in `localStorage`.
+- **Real data & live filters:** reads directly from `data/work-items.json` and `data/people-and-clients.json`; supports search (title, ID, client, brand, owner name), client/owner/status/priority/type filters, sorting, and removable filter chips.
+- **Three dataset states (switcher in top bar):**
+  - **Normal (50)** — exact dataset from `data/work-items.json`
+  - **Empty (0)** — dedicated empty state (separate from "no filter matches" empty state)
+  - **5× Load (250)** — deterministically expanded 5× dataset with an overload bottleneck banner, compact density toggle, and progressive disclosure per section (`Show 25 more` / `Show all`) so 250 jobs stay fast and readable.
+
+---
+
+## Data & schema notes
+
+No extra fields were added to `data/work-items.json` or `data/people-and-clients.json`. All derived triage fields (`overdue`, `dueToday`, `daysLate`, `court`: *On us / On client / Blocked*, team load, and client health) are computed client-side from `today`, `status`, `due`, `priority`, and `owners`.
+
+## Run locally
 
 ```bash
 python3 -m http.server 8000
 # or: npx serve .
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Open `http://localhost:8000`.
 
-## The data
+## Deployment
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+This is a static zero-build site and deploys directly to **GitHub Pages**, **Vercel**, or **Netlify** from the repo root. A GitHub Pages workflow (`.github/workflows/pages.yml`) is included so enabling **Settings → Pages → Source: GitHub Actions** publishes automatically.
 
-You may add fields if your design needs them; say which and why.
+## Note on AI tools
 
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+AI assistance was used for exploring the starter dataset counts, iterating on the CSS token system and layout code, and drafting documentation. All design decisions, triage hierarchy, state handling, and final review were validated against the real dataset and brief requirements.

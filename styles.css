@@ -20,6 +20,7 @@
   /* Semantic triage colors (distinct shapes + colors per status) */
   --danger: #b52d1f;
   --danger-bg: rgba(181, 45, 31, 0.085);
+  --danger-bg-hover: rgba(181, 45, 31, 0.13);
   --danger-border: rgba(181, 45, 31, 0.28);
 
   --client: #255a8f;
@@ -69,6 +70,7 @@
 
   --danger: #f06e60;
   --danger-bg: rgba(240, 110, 96, 0.14);
+  --danger-bg-hover: rgba(240, 110, 96, 0.21);
   --danger-border: rgba(240, 110, 96, 0.36);
 
   --client: #73ade6;
@@ -884,12 +886,7 @@ select:hover { border-color: var(--rule-strong); color: var(--ink); }
 }
 
 .item-row.is-overdue { background: var(--danger-bg); }
-.item-row.is-overdue:hover {
-  filter: brightness(0.975);
-}
-[data-theme="dark"] .item-row.is-overdue:hover {
-  filter: brightness(1.1);
-}
+.item-row.is-overdue:hover { background: var(--danger-bg-hover); }
 .item-row.is-done .item-title {
   color: var(--muted);
   text-decoration: line-through;
